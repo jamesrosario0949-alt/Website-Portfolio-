@@ -65,6 +65,7 @@ section{position:relative}
 .hero__quote,.hero__connect,.nav{transition:opacity 1s ease .8s,background .5s var(--ease),backdrop-filter .5s}
 
 /* ABOUT */
+/* FIX: calc() needs spaces around "+" */
 .about{min-height:100svh;padding:calc(var(--nav-h) + 60px) clamp(40px,5vw,72px) 60px;display:flex;align-items:center;gap:clamp(24px,4vw,64px);overflow:hidden;isolation:isolate}
 .about__bg,.contact__bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,3,4,.7),rgba(5,3,4,.78) 70%,var(--earth) 100%),url(../img/silk.jpg) center/cover fixed}
 .tag{position:relative;flex:0 0 150px;display:flex;flex-direction:column;align-items:center}
@@ -121,18 +122,36 @@ section{position:relative}
 .reveal.is-in{opacity:1;transform:none}
 
 /* RESPONSIVE */
-@media (max-width:900px){
+@media (max-width:768px){
   .nav__toggle{display:block}
   .nav__links{position:fixed;inset:0;flex-direction:column;justify-content:center;align-items:center;gap:32px;background:rgba(5,3,4,.96);opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility 0s .5s}
   .nav__links a{font-size:26px}
   .nav.is-open .nav__links{opacity:1;visibility:visible;transition-delay:0s}
   .nav__toggle,.nav__logo{position:relative;z-index:2}
+
+  /* HERO (mobile) */
   .hero{grid-template-columns:1fr;padding-bottom:28px}
   .hero__quote{grid-column:1;justify-self:start;text-align:left;max-width:60%;font-size:16px}
   .hero__connect{grid-row:4}
-  .hero__portrait{height:62vh}
+  .hero__portrait{height:52vh}
   .hero__scroll{display:none}
-  .about{flex-direction:column;align-items:stretch;padding-top:calc(var(--nav-h) + 30px)}
+
+  /* NAME: bigger font, both lines aligned left with "HELLO, I'M" */
+  .hero__name{
+    font-size:clamp(52px,16vw,90px);
+    font-weight:500;          /* 300 = thin, 700 = bold */
+    letter-spacing:.04em;
+    line-height:.95;
+  }
+  .hero__first,
+  .hero__last{
+    align-self:flex-start;
+    margin-left:0;
+    margin-right:0;
+  }
+
+  /* ABOUT (mobile) */
+  .about{flex-direction:column;align-items:stretch;padding-top:calc(var(--nav-h) + 30px);padding-left:clamp(20px,5vw,40px);padding-right:clamp(20px,5vw,40px)}
   .tag{flex:none;width:100%}
   .tag__plaid{inset:0;height:100%}
   .tag__star,.tag__ornament{display:none}
@@ -143,6 +162,18 @@ section{position:relative}
   .photo{max-height:340px}
   .panels{min-height:auto}
   .panel:not(.is-active){display:none}
+
+  /* "18yrs / 3yrs" labels: keep them on screen */
+  .then{left:30%}
+  .panel__media--duo figcaption{
+    font-size:13px;
+    white-space:normal;
+    width:90px;
+    padding-left:28px;
+  }
+  .panel__media--duo figcaption::before{width:20px}
+
+  /* CONTACT (mobile) */
   .contact{align-items:flex-start}
   .contact__portrait{height:48vh;opacity:.9;right:-10px}
   .contact__grid{grid-template-columns:1fr}
@@ -150,4 +181,4 @@ section{position:relative}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
-}
+                       }
