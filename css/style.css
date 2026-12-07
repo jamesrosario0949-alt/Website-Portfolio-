@@ -38,9 +38,8 @@ section{position:relative}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 40%,rgba(58,52,45,.92) 66%,var(--earth) 100%)}
 .hero__hello{grid-column:1/-1;font:800 clamp(34px,5.4vw,78px)/1 Montserrat,sans-serif;text-transform:uppercase;overflow:hidden;padding-top:10px}
 .hero__hello span{display:inline-block}
-.hero__name{grid-column:1/-1;grid-row:2;display:flex;flex-direction:column;font:300 clamp(64px,13vw,200px)/.92 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;align-self:center;position:relative;z-index:1;pointer-events:none}
-.hero__first{align-self:flex-start;margin-left:6%}
-.hero__last{align-self:flex-end;margin-right:2%;margin-top:.12em}
+.hero__name{grid-column:1/-1;grid-row:2;display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:.28em;font:300 clamp(44px,8vw,130px)/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;align-self:start;padding-top:.1em;position:relative;z-index:1;pointer-events:none}
+.hero__first,.hero__last{margin:0}
 .hero__first,.hero__last{overflow:hidden;display:block;padding-bottom:.06em}
 .hero__first span,.hero__last span{display:inline-block}
 .hero__portrait{position:absolute;left:50%;bottom:0;height:min(84vh,860px);width:auto;transform:translate3d(calc(-50% + var(--px,0px)),var(--py,0px),0);z-index:0;filter:drop-shadow(0 30px 50px rgba(0,0,0,.55));transition:transform .9s var(--ease)}
@@ -138,16 +137,12 @@ section{position:relative}
 
   /* NAME: bigger font, both lines aligned left with "HELLO, I'M" */
   .hero__name{
+    flex-direction:column;    /* JAMES on top, ROSARIO under it */
+    align-items:flex-start;
     font-size:clamp(52px,16vw,90px);
     font-weight:500;          /* 300 = thin, 700 = bold */
     letter-spacing:.04em;
     line-height:.95;
-  }
-  .hero__first,
-  .hero__last{
-    align-self:flex-start;
-    margin-left:0;
-    margin-right:0;
   }
 
   /* ABOUT (mobile) */
@@ -181,4 +176,4 @@ section{position:relative}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
-                       }
+}
