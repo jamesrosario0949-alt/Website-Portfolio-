@@ -107,10 +107,15 @@ section{position:relative}
 
 /* arch photos */
 .arches{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,3vw,28px)}
+.pic{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pic--now{flex:1.5;max-width:380px}
+.pic--then{flex:1;max-width:270px}
 .arch{position:relative;overflow:hidden;border-radius:999px 999px 0 0}
 .arch img{position:absolute;inset:auto 0 0;width:100%;height:82%;object-fit:contain;object-position:center bottom}
-.arch--now{flex:1.5;aspect-ratio:.8;max-width:380px;background:linear-gradient(180deg,#8a0f1c,#5c0911)}
-.arch--then{flex:1;aspect-ratio:.72;max-width:270px;background:linear-gradient(180deg,#3a3a3d,#242426);align-self:flex-end;margin-bottom:0}
+.pic--now .arch{aspect-ratio:.8;background:linear-gradient(180deg,#8a0f1c,#5c0911)}
+.pic--then .arch{aspect-ratio:.72;background:linear-gradient(180deg,#3a3a3d,#242426)}
+.pic figcaption{display:flex;align-items:center;gap:10px;font:500 clamp(13px,3.4vw,16px)/1 Montserrat,sans-serif;white-space:nowrap}
+.pic figcaption::before{content:"";width:22px;height:2px;background:var(--red);flex:none}
 .arches__star{position:absolute;right:0;top:14%;width:clamp(36px,8vw,56px)}
 
 /* plaid frame */
