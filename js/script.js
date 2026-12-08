@@ -10,21 +10,37 @@
   hero.addEventListener('error', start, { once: true });
   setTimeout(start, 2500); // safety net
 
-  // Scroll progress bar
-  const bar = $('.progress');
+  // Nav background + scroll progress
+  const nav = $('.nav'), bar = $('.progress');
   const onScroll = () => {
+    nav.classList.toggle('is-scrolled', scrollY > 30);
     const max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // Active nav link follows the section in view
+  // Main nav follows the section in view
   const links = $$('.nav__links a');
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     links.forEach(l => l.classList.toggle('is-active', l.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -45% 0px' });
-  $$('main section').forEach(s => spy.observe(s));
+  $$('main > section').forEach(s => spy.observe(s));
+
+  // Chapter bar follows the chapter in view (and keeps the active pill visible)
+  const chBar = $('.chapters__bar');
+  const chLinks = $$('.chapters__bar a');
+  const chSpy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    chLinks.forEach(l => {
+      const on = l.getAttribute('href') === '#' + e.target.id;
+      l.classList.toggle('is-active', on);
+      if (on && chBar.scrollWidth > chBar.clientWidth) {
+        chBar.scrollTo({ left: l.offsetLeft - (chBar.clientWidth - l.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      }
+    });
+  }), { rootMargin: '-35% 0px -55% 0px' });
+  $$('.chapter').forEach(c => chSpy.observe(c));
 
   // Hero parallax follows the pointer (desktop only)
   if (!reduce && matchMedia('(pointer:fine)').matches) {
@@ -38,32 +54,31 @@
     });
   }
 
-  // Tabs (About Me / Hobbies / Memories / Goals / Certificate)
-  const tabs = $$('.tag__tabs button'), panels = $$('.panel');
-  const show = id => {
-    tabs.forEach(t => {
-      const on = t.dataset.tab === id;
-      t.classList.toggle('is-active', on);
-      t.setAttribute('aria-selected', on);
-      t.tabIndex = on ? 0 : -1;
-    });
-    panels.forEach(p => p.classList.toggle('is-active', p.id === 'tab-' + id));
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t.dataset.tab));
-    t.addEventListener('keydown', e => {
-      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      const n = tabs[(i + d + tabs.length) % tabs.length];
-      n.focus(); show(n.dataset.tab);
-    });
+  // Contact form: works on Netlify; anywhere else it falls back to the email app
+  const form = $('.msg');
+  const status = $('.msg__status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('button[type=submit]', form);
+    const data = new FormData(form);
+    btn.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data).toString()
+      });
+      if (!res.ok) throw new Error('send failed');
+      form.reset();
+      status.textContent = 'Thank you! Your message was sent.';
+    } catch {
+      status.textContent = 'Could not send from here, opening your email app instead.';
+      const subject = encodeURIComponent('Portfolio message from ' + data.get('name'));
+      const body = encodeURIComponent(data.get('message') + '\n\n' + data.get('name') + ' (' + data.get('email') + ')');
+      location.href = `mailto:jamesrosario0949@gmail.com?subject=${subject}&body=${body}`;
+    } finally {
+      btn.disabled = false;
+    }
   });
-
-  // One gentle reveal for the About and Contact blocks
-  $$('.tag, .panels, .contact__body, .contact__portrait').forEach(el => el.classList.add('reveal'));
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-  }), { threshold: 0.15 });
-  $$('.reveal').forEach(el => io.observe(el));
 })();
