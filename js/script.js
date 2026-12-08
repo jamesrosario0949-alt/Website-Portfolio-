@@ -3,6 +3,19 @@
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Always open at Home: stop the browser restoring an old scroll position
+  // (with smooth scrolling on, it "slides" there) and ignore a leftover #about in the URL
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const goHome = () => {
+    const root = document.documentElement;
+    root.style.scrollBehavior = 'auto';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    scrollTo(0, 0);
+    requestAnimationFrame(() => { root.style.scrollBehavior = ''; });
+  };
+  goHome();
+  addEventListener('pageshow', e => { if (e.persisted) goHome(); });
+
   // Intro sequence: starts once the hero portrait has loaded
   const start = () => requestAnimationFrame(() => document.body.classList.remove('is-loading'));
   const hero = $('.hero__portrait');
