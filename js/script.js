@@ -3,39 +3,30 @@
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Intro sequence: starts once the hero images have loaded
+  // Intro sequence: starts once the hero portrait has loaded
   const start = () => requestAnimationFrame(() => document.body.classList.remove('is-loading'));
   const hero = $('.hero__portrait');
   (hero.complete ? start : () => hero.addEventListener('load', start, { once: true }))();
+  hero.addEventListener('error', start, { once: true });
   setTimeout(start, 2500); // safety net
 
-  // Nav: background on scroll, progress bar, mobile menu
-  const nav = $('.nav'), bar = $('.progress');
+  // Scroll progress bar
+  const bar = $('.progress');
   const onScroll = () => {
-    nav.classList.toggle('is-scrolled', scrollY > 30);
     const max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  const toggle = $('.nav__toggle');
-  const setMenu = open => {
-    nav.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', open);
-    document.body.style.overflow = open ? 'hidden' : '';
-  };
-  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
-  $$('.nav__links a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-
-  // Active link follows the section in view
+  // Active nav link follows the section in view
   const links = $$('.nav__links a');
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     links.forEach(l => l.classList.toggle('is-active', l.getAttribute('href') === '#' + e.target.id));
-  }), { threshold: 0.55 });
+  }), { rootMargin: '-45% 0px -45% 0px' });
   $$('main section').forEach(s => spy.observe(s));
 
-  // Hero parallax follows the pointer, eased by CSS transition
+  // Hero parallax follows the pointer (desktop only)
   if (!reduce && matchMedia('(pointer:fine)').matches) {
     const bg = $('.hero__bg');
     $('.hero').addEventListener('pointermove', e => {
@@ -54,6 +45,7 @@
       const on = t.dataset.tab === id;
       t.classList.toggle('is-active', on);
       t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
     });
     panels.forEach(p => p.classList.toggle('is-active', p.id === 'tab-' + id));
   };
@@ -72,6 +64,6 @@
   $$('.tag, .panels, .contact__body, .contact__portrait').forEach(el => el.classList.add('reveal'));
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-  }), { threshold: 0.2 });
+  }), { threshold: 0.15 });
   $$('.reveal').forEach(el => io.observe(el));
 })();
