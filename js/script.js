@@ -67,6 +67,36 @@
     });
   }
 
+
+  // Gallery: pop-in on scroll + photo viewer
+  document.documentElement.classList.add('js');
+  const pols = $$('.polaroid');
+  const popIn = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('is-in'); popIn.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  pols.forEach((p, i) => { p.style.transitionDelay = reduce ? '0s' : `0s,${(i % 4) * 70}ms,${(i % 4) * 70}ms`; popIn.observe(p); });
+
+  const lb = $('#lightbox'), lbImg = $('img', lb), lbCap = $('figcaption', lb);
+  let cur = 0, lastBtn = null;
+  const show = i => {
+    cur = (i + pols.length) % pols.length;
+    const img = $('img', pols[cur]);
+    lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt; lbCap.textContent = img.alt;
+  };
+  const open = i => { lastBtn = document.activeElement; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; $('.lightbox__close', lb).focus(); };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; if (lastBtn) lastBtn.focus(); };
+  pols.forEach((p, i) => $('.polaroid__btn', p).addEventListener('click', () => open(i)));
+  $('.lightbox__close', lb).addEventListener('click', close);
+  $('.lightbox__nav--prev', lb).addEventListener('click', () => show(cur - 1));
+  $('.lightbox__nav--next', lb).addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+
   // Contact form: works on Netlify; anywhere else it falls back to the email app
   const form = $('.msg');
   const status = $('.msg__status');
